@@ -1,0 +1,173 @@
+@startuml
+
+class Film {
+    +film_id: smallint <<PK>>
+    title: varchar
+    description: text
+    release_year: year
+    +language_id: tinyint <<FK>>
+    +original_language_id: tinyint <<FK>>
+    rental_duration: tinyint
+    rental_rate: decimal
+    length: smallint
+    replacement_cost: decimal
+    rating: enum
+    special_features: set
+    last_update: timestamp
+}
+
+class Language {
+    +language_id: tinyint <<PK>>
+    name: char
+    last_update: timestamp
+}
+
+class FilmText {
+    +film_id: smallint <<PK>>
+    title: varchar
+    description: text
+}
+
+class Actor {
+    +actor_id: smallint <<PK>>
+    first_name: varchar
+    last_name: varchar
+    last_update: timestamp
+}
+
+class FilmActor {
+    +film_id: smallint <<FK>>
+    +actor_id: smallint <<FK>>
+    last_update: timestamp
+}
+
+class Category {
+    +category_id: tinyint <<PK>>
+    name: varchar
+    last_update: timestamp
+}
+
+class FilmCategory {
+    +film_id: smallint <<FK>>
+    +category_id: tinyint <<FK>>
+    last_update: timestamp
+}
+
+class Inventory {
+    +inventory_id: mediumint <<PK>>
+    +film_id: smallint <<FK>>
+    +store_id: tinyint <<FK>>
+    last_update: timestamp
+}
+
+class Store {
+    +store_id: tinyint <<PK>>
+    +manager_staff_id: tinyint <<FK>>
+    +address_id: smallint <<FK>>
+    last_update: timestamp
+}
+
+class Staff {
+    +staff_id: tinyint <<PK>>
+    first_name: varchar
+    last_name: varchar
+    +address_id: smallint <<FK>>
+    picture: blob
+    email: varchar
+    +store_id: tinyint <<FK>>
+    active: tinyint(1)
+    username: varchar
+    password: varchar
+    last_update: timestamp
+}
+
+class Address {
+    +address_id: smallint <<PK>>
+    address: varchar
+    address2: varchar
+    district: varchar
+    +city_id: smallint <<FK>>
+    postal_code: varchar
+    phone: varchar
+    location: geometry
+    last_update: timestamp
+}
+
+class City {
+    +city_id: smallint <<PK>>
+    city: varchar
+    +country_id: smallint <<FK>>
+    last_update: timestamp
+}
+
+class Country {
+    +country_id: smallint <<PK>>
+    country: varchar
+    last_update: timestamp
+}
+
+class Customer {
+    +customer_id: smallint <<PK>>
+    +store_id: tinyint <<FK>>
+    first_name: varchar
+    last_name: varchar
+    email: varchar
+    +address_id: smallint <<FK>>
+    active: tinyint(1)
+    create_date: datetime
+    last_update: timestamp
+}
+
+class Rental {
+    +rental_id: int <<PK>>
+    rental_date: datetime
+    +inventory_id: mediumint <<FK>>
+    +customer_id: smallint <<FK>>
+    return_date: datetime
+    +staff_id: tinyint <<FK>>
+    last_update: timestamp
+}
+
+class Payment {
+    +payment_id: smallint <<PK>>
+    +customer_id: smallint <<FK>>
+    +staff_id: tinyint <<FK>>
+    rental_id: int <<FK>>  ' nullable in SQL
+    amount: decimal
+    payment_date: datetime
+    last_update: timestamp
+}
+
+' Associations (FKs)
+
+Film "*" -- "1" Language : language_id
+Film "*" -- "0..1" Language : original_language_id
+
+Film "*" -- "*" Actor : FilmActor
+Film "*" -- "*" Category : FilmCategory
+
+Inventory "*" -- "1" Store
+Inventory "*" -- "1" Film
+
+Staff "*" -- "1" Store : works_for
+Staff "*" -- "1" Address
+Store "*" -- "1" Address
+
+
+Staff "0..1" -- "1" Store : manages
+
+Address "*" -- "1" City
+City "*" -- "1" Country
+
+Customer "*" -- "1" Address
+Customer "*" -- "1" Store
+
+Rental "*" -- "1" Inventory
+Rental "*" -- "1" Customer
+Rental "*" -- "1" Staff
+
+Payment "*" -- "1" Customer
+Payment "*" -- "0..1" Rental
+Payment "*" -- "1" Staff
+
+@enduml

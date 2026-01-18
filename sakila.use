@@ -1,0 +1,79 @@
+model SakilaValidationSubset
+
+enum Rating { G, PG, PG_13, R, NC_17 }
+
+class Store
+attributes
+  store_id : Integer
+end
+
+class Address
+attributes
+  address_id : Integer
+end
+
+class Customer
+attributes
+  customer_id : Integer
+  first_name  : String
+  last_name   : String
+  active      : Integer
+operations
+  initDefaults()
+end
+
+class Film
+attributes
+  film_id           : Integer
+  title             : String
+  rental_duration   : Integer
+  rental_rate       : Real
+  replacement_cost  : Real
+  rating            : Rating
+operations
+  initDefaults()
+end
+
+-- FKS
+association CustomerStore between
+  Customer[*] role customers
+  Store[1]    role store
+end
+
+association CustomerAddress between
+  Customer[*] role customers
+  Address[1]  role address
+end
+
+constraints
+
+-- NOT NULL
+context Customer inv NN_Customer:
+  not self.customer_id.oclIsUndefined() and
+  not self.first_name.oclIsUndefined() and
+  not self.last_name.oclIsUndefined() and
+  not self.active.oclIsUndefined()
+
+context Film inv NN_Film:
+  not self.film_id.oclIsUndefined() and
+  not self.title.oclIsUndefined() and
+  not self.rental_duration.oclIsUndefined() and
+  not self.rental_rate.oclIsUndefined() and
+  not self.replacement_cost.oclIsUndefined()
+
+-- DEFAULT
+context Customer::initDefaults()
+  post activeDefault: active = 1
+
+context Film::initDefaults()
+  post rentalDurationDefault: rental_duration = 3
+  post rentalRateDefault: rental_rate = 4.99
+  post replacementCostDefault: replacement_cost = 19.99
+  post ratingDefault: rating = #G
+
+-- CHECK
+context Customer inv ActiveBoolean:
+  not self.active.oclIsUndefined() implies (self.active = 0 or self.active = 1)
+
+context Film inv Check_NonNegativeRates:
+  (self.rental_rate >= 0) and (self.replacement_cost >= 0) and (self.rental_duration > 0)
